@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#5b7cfa" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="영어읽기" />
+  <title>영어 따라 읽기</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #e8f4ff 0%, #fff5e6 50%, #f0e8ff 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #2c3e50;
+      --accent: #5b7cfa;
+      --accent-soft: #e8edff;
+      --success: #3cb878;
+      --shadow: 0 12px 40px rgba(80, 100, 180, 0.15);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans KR", "Nunito", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-family: "Nunito", "Noto Sans KR", sans-serif;
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 800;
+      margin: 0 0 0.35rem;
+      color: #3d4a9e;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #5a6570;
+    }
+
+    .panel {
+      width: min(720px, 100%);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem 1.25rem 1.75rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    select,
+    textarea {
+      font: inherit;
+      padding: 0.65rem 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      resize: vertical;
+      min-height: 3rem;
+    }
+
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6b8cff, #5b7cfa);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(91, 124, 250, 0.45);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 18px rgba(91, 124, 250, 0.55);
+    }
+
+    .btn-secondary {
+      background: #edf2f7;
+      color: #2d3748;
+    }
+
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .speaker-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .speaker-btn {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #7c9cff, #5b7cfa);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 28px rgba(91, 124, 250, 0.45);
+      border: 4px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .speaker-btn:hover:not(:disabled) {
+      box-shadow: 0 10px 32px rgba(91, 124, 250, 0.55);
+    }
+
+    .speaker-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .speaker-btn svg {
+      width: 44px;
+      height: 44px;
+    }
+
+    .repeat-badge {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+    }
+
+    .repeat-hint {
+      font-size: 0.88rem;
+      color: #718096;
+      text-align: center;
+      max-width: 28rem;
+      line-height: 1.45;
+    }
+
+    .sentence-block {
+      width: 100%;
+      text-align: center;
+    }
+
+    .words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem 0.85rem;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .word-unit {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      max-width: min(100%, 200px);
+    }
+
+    .word-btn {
+      font-family: "Nunito", "Noto Sans KR", sans-serif;
+      font-size: clamp(1.35rem, 4.2vw, 2rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: #fff;
+      border: 3px solid #e2e8f0;
+      color: #2d3748;
+      padding: 0.45rem 0.75rem;
+      border-radius: 16px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .word-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .word-btn:active {
+      transform: scale(0.98);
+    }
+
+    .word-meaning {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #5a6570;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .korean-sentence {
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.55;
+      padding: 0.85rem 1rem;
+      background: #f7fafc;
+      border-radius: 16px;
+      border: 1px dashed #cbd5e0;
+    }
+
+    .korean-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #718096;
+      margin-bottom: 0.35rem;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.9rem;
+      min-height: 1.4em;
+      color: #718096;
+    }
+
+    .status.error {
+      color: #c53030;
+    }
+
+    .status.loading::after {
+      content: " …";
+      animation: dots 1s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0% { content: " "; }
+      25% { content: " ."; }
+      50% { content: " .."; }
+      75% { content: " ..."; }
+    }
+
+    .done-banner {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: linear-gradient(135deg, #d4f5e9, #b8efd9);
+      border-radius: 16px;
+      font-weight: 700;
+      color: #276749;
+      text-align: center;
+      display: none;
+    }
+
+    .done-banner.show {
+      display: block;
+    }
+
+    footer {
+      margin-top: 1.25rem;
+      font-size: 0.78rem;
+      color: #a0aec0;
+      text-align: center;
+      max-width: 36rem;
+      line-height: 1.45;
+    }
+
+    select[size] {
+      min-height: 10.5rem;
+      width: 100%;
+    }
+
+    .current-english-bar {
+      font-family: "Nunito", "Noto Sans KR", sans-serif;
+      font-size: clamp(1.15rem, 3.2vw, 1.65rem);
+      font-weight: 800;
+      line-height: 1.4;
+      color: #2d3748;
+      text-align: center;
+      margin: 0 0 0.85rem;
+      padding: 0.65rem 0.75rem;
+      background: #fff;
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      max-width: 100%;
+      word-break: break-word;
+      min-height: 2.6em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>영어 따라 읽기</h1>
+    <p>스피커를 눌러 듣고, 따라 말해 보세요. (총 10번) · 기본 예문 + 내 문장(저장)</p>
+  </header>
+
+  <main class="panel">
+    <div class="controls">
+      <label>
+        단어로 예문 검색 (영어·한글, 띄어쓰기로 여러 단어)
+        <input type="search" id="sentenceSearch" placeholder="예: cat · 고양이 · school" autocomplete="off" />
+        <select id="presetSelect" size="8" aria-label="예문 선택"></select>
+      </label>
+      <label style="flex: 2; min-width: 260px;">
+        내 문장 쓰기 (한글)
+        <textarea id="customSentence" rows="3" placeholder="한글로 문장을 쓰고 「저장」을 누르면 영어로 바꿔 저장돼요. 목록에서 검색해 다시 고를 수 있어요."></textarea>
+      </label>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-primary" id="saveMySentenceBtn">내 문장 저장 (한글→영어)</button>
+      <button type="button" class="btn-secondary" id="resetRepeatBtn">반복 횟수 초기화</button>
+    </div>
+
+    <div class="center-stage">
+      <div class="speaker-wrap">
+        <p class="current-english-bar" id="currentEnglishBar" aria-live="polite"></p>
+        <button type="button" class="speaker-btn" id="speakerBtn" aria-label="문장 듣기">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+        </button>
+        <div class="repeat-badge" id="repeatBadge">0 / 10</div>
+        <p class="repeat-hint">위에서 예문을 고르면 바로 적용돼요. 스피커를 누를 때마다 그 문장이 읽혀요. (총 10번)</p>
+      </div>
+
+      <div class="sentence-block">
+        <p class="status" id="statusText"></p>
+        <div class="words" id="wordsContainer"></div>
+        <div>
+          <div class="korean-label">문장 뜻 (한국어)</div>
+          <p class="korean-sentence" id="koreanSentence">예문을 고르면 여기에 한국어가 나와요.</p>
+        </div>
+        <div class="done-banner" id="doneBanner">10번 모두 들었어요! 잘했어요!</div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    영어 예문은 <strong>sentences.json</strong>에 있습니다. 「내 문장」은 이 브라우저(<strong>localStorage</strong>)에만 저장되며, 다른 기기로는 옮겨지지 않아요. 한글→영어·뜻 표시는 MyMemory API를 씁니다(인터넷 필요).
+    소리는 브라우저 음성(TTS)입니다. Windows에서는 Edge·Chrome에서 자연스러운 영어 목소리가 잘 나와요.
+    <br /><br />
+    <strong>휴대폰에 설치:</strong> 이 폴더를 인터넷 주소(https)로 열었을 때만 설치할 수 있어요(파일만 직접 열면 설치 메뉴가 안 나올 수 있어요).
+    안드로이드 Chrome은 ⋮ 메뉴 → 「앱 설치」 또는 「홈 화면에 추가」, 아이폰 Safari는 공유 → 「홈 화면에 추가」.
+  </footer>
+
+  <script>
+    (function () {
+      function cleanToken(raw) {
+        var t = raw.replace(/^[^\w']+|[^\w']+$/g, "");
+        return t || raw;
+      }
+
+      var SENTENCES = [];
+
+      const presetSelect = document.getElementById("presetSelect");
+      const sentenceSearch = document.getElementById("sentenceSearch");
+      const customSentence = document.getElementById("customSentence");
+      const saveMySentenceBtn = document.getElementById("saveMySentenceBtn");
+      const resetRepeatBtn = document.getElementById("resetRepeatBtn");
+      const speakerBtn = document.getElementById("speakerBtn");
+      const repeatBadge = document.getElementById("repeatBadge");
+      const wordsContainer = document.getElementById("wordsContainer");
+      const koreanSentenceEl = document.getElementById("koreanSentence");
+      const statusText = document.getElementById("statusText");
+      const doneBanner = document.getElementById("doneBanner");
+      const currentEnglishBar = document.getElementById("currentEnglishBar");
+
+      speakerBtn.disabled = true;
+
+      function setCurrentEnglishBar(text) {
+        if (currentEnglishBar) {
+          currentEnglishBar.textContent = text ? text : "";
+        }
+      }
+
+      let currentEnglish = "";
+      let wordMeanings = [];
+      let fullKorean = "";
+      let repeatCount = 0;
+      const MAX_REPEATS = 10;
+
+      const translateCache = new Map();
+
+      var MY_SENTENCES_LS = "englishAppMySentences_v1";
+      var MY_SENTENCES_MAX = 500;
+
+      function hasHangul(s) {
+        return /[\uAC00-\uD7A3]/.test(String(s || ""));
+      }
+
+      function loadMySentences() {
+        try {
+          var raw = localStorage.getItem(MY_SENTENCES_LS);
+          if (!raw) return [];
+          var arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) return [];
+          return arr
+            .filter(function (x) {
+              return x && typeof x.en === "string" && x.en.trim();
+            })
+            .map(function (x) {
+              return {
+                ko: typeof x.ko === "string" ? x.ko : "",
+                en: x.en.trim(),
+                ts: typeof x.ts === "number" ? x.ts : 0,
+              };
+            })
+            .sort(function (a, b) {
+              return (b.ts || 0) - (a.ts || 0);
+            });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveMySentences(arr) {
+        localStorage.setItem(MY_SENTENCES_LS, JSON.stringify(arr));
+      }
+
+      function addMySentence(ko, en) {
+        var list = loadMySentences();
+        var e = en.trim();
+        var k = (ko || "").trim();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].en === e) return false;
+        }
+        list.unshift({ ko: k, en: e, ts: Date.now() });
+        if (list.length > MY_SENTENCES_MAX) {
+          list = list.slice(0, MY_SENTENCES_MAX);
+        }
+        saveMySentences(list);
+        return true;
+      }
+
+      function updateSearchPlaceholder() {
+        var n = loadMySentences().length;
+        sentenceSearch.placeholder =
+          "기본 " +
+          SENTENCES.length +
+          "개 + 내 문장 " +
+          n +
+          "개 · 영어·한글 검색";
+      }
+
+      function setStatus(msg, kind) {
+        statusText.textContent = msg || "";
+        statusText.className = "status" + (kind === "error" ? " error" : "") + (kind === "loading" ? " loading" : "");
+      }
+
+      function splitWords(sentence) {
+        return sentence
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map(function (raw) {
+            return { raw: raw, clean: cleanToken(raw) };
+          });
+      }
+
+      function encodeQuery(s) {
+        return encodeURIComponent(s);
+      }
+
+      function myMemoryTranslate(text) {
+        var key = text.toLowerCase().trim();
+        if (translateCache.has(key)) {
+          return Promise.resolve(translateCache.get(key));
+        }
+        var url =
+          "https://api.mymemory.translated.net/get?q=" +
+          encodeQuery(text) +
+          "&langpair=en|ko";
+        return fetch(url)
+          .then(function (res) {
+            if (!res.ok) throw new Error("network");
+            return res.json();
+          })
+          .then(function (data) {
+            var out = (data.responseData && data.responseData.translatedText) || "";
+            if (!out) throw new Error("empty");
+            translateCache.set(key, out);
+            return out;
+          });
+      }
+
+      function myMemoryKoreanToEnglish(text) {
+        var key = "ko2en:" + text.toLowerCase().trim();
+        if (translateCache.has(key)) {
+          return Promise.resolve(translateCache.get(key));
+        }
+        var url =
+          "https://api.mymemory.translated.net/get?q=" +
+          encodeQuery(text) +
+          "&langpair=ko|en";
+        return fetch(url)
+          .then(function (res) {
+            if (!res.ok) throw new Error("network");
+            return res.json();
+          })
+          .then(function (data) {
+            var out = (data.responseData && data.responseData.translatedText) || "";
+            if (!out) throw new Error("empty");
+            translateCache.set(key, out);
+            return out;
+          });
+      }
+
+      function withTimeout(promise, ms) {
+        return Promise.race([
+          promise,
+          new Promise(function (_, reject) {
+            setTimeout(function () {
+              reject(new Error("timeout"));
+            }, ms);
+          }),
+        ]);
+      }
+
+      function translateOrDash(promise, ms) {
+        return withTimeout(promise, ms).catch(function () {
+          return "—";
+        });
+      }
+
+      var COMMON_WORD_KO = {
+        i: "나",
+        you: "너, 당신",
+        he: "그",
+        she: "그녀",
+        we: "우리",
+        they: "그들",
+        it: "그것",
+        me: "나(목적격)",
+        him: "그(목적격)",
+        us: "우리(목적격)",
+        them: "그들(목적격)",
+        my: "나의",
+        your: "너의",
+        his: "그의",
+        her: "그녀의",
+        our: "우리의",
+        their: "그들의",
+        mine: "나의 것",
+        yours: "너의 것",
+        hers: "그녀의 것",
+        ours: "우리의 것",
+        theirs: "그들의 것",
+        have: "가지다",
+        has: "가지다",
+        had: "가졌다",
+        having: "가지고",
+        is: "~이다",
+        am: "~이다",
+        are: "~이다",
+        was: "~이었다",
+        were: "~이었다",
+        be: "~이다",
+        been: "~이다",
+        being: "~인 상태",
+        do: "하다",
+        does: "한다",
+        did: "했다",
+        done: "끝난",
+        doing: "하고 있는",
+        will: "~할 것",
+        would: "~할 것이다",
+        can: "~할 수 있다",
+        could: "~할 수 있었다",
+        should: "~해야 한다",
+        may: "~일지도",
+        might: "~일지도",
+        must: "~해야 한다",
+        the: "(정관사)",
+        a: "(부정관사)",
+        an: "(부정관사)",
+        and: "그리고",
+        or: "또는",
+        but: "하지만",
+        if: "만약",
+        so: "그래서",
+        not: "~아니다",
+        no: "아니요",
+        yes: "예",
+        to: "~에게 / ~로",
+        of: "~의",
+        in: "~안에",
+        on: "~위에",
+        at: "~에서",
+        by: "~옆에 / ~로",
+        for: "~을 위해",
+        with: "와 함께",
+        from: "~에서",
+        as: "~로서",
+        into: "~안으로",
+        about: "~에 대해",
+        after: "~후에",
+        before: "~전에",
+        between: "~사이에",
+        through: "~을 통해",
+        during: "~동안",
+        up: "위로",
+        down: "아래로",
+        out: "밖으로",
+        off: "끄다",
+        over: "~위에",
+        under: "~아래",
+        this: "이것",
+        that: "그것",
+        these: "이것들",
+        those: "저것들",
+        what: "무엇",
+        who: "누구",
+        which: "어느",
+        whose: "누구의",
+        whom: "누구를",
+        how: "어떻게",
+        when: "언제",
+        where: "어디",
+        why: "왜",
+        there: "거기",
+        here: "여기",
+        then: "그때",
+        than: "~보다",
+        too: "너무",
+        very: "매우",
+        just: "단지 / 방금",
+        also: "또한",
+        only: "오직",
+        even: "심지어",
+        well: "잘",
+        back: "뒤로",
+        again: "다시",
+        once: "한 번",
+        more: "더",
+        most: "대부분",
+        much: "많이",
+        many: "많은",
+        some: "약간의",
+        any: "어떤",
+        all: "모든",
+        each: "각각",
+        every: "모든",
+        both: "둘 다",
+        few: "소수의",
+        little: "조금",
+        other: "다른",
+        such: "그런",
+        same: "같은",
+        own: "자기의",
+        please: "제발",
+        go: "가다",
+        come: "오다",
+        get: "얻다 / 되다",
+        make: "만들다",
+        let: "~하게 하다",
+        see: "보다",
+        know: "알다",
+        think: "생각하다",
+        take: "잡다 / 가져가다",
+        want: "원하다",
+        need: "필요하다",
+        use: "쓰다",
+        find: "찾다",
+        give: "주다",
+        tell: "말하다",
+        work: "일하다",
+        seem: "~인 것 같다",
+        feel: "느끼다",
+        try: "시도하다",
+        leave: "떠나다",
+        call: "부르다",
+        like: "좋아하다 / ~처럼",
+        look: "보이다",
+        put: "놓다",
+        keep: "유지하다",
+        help: "돕다",
+        ask: "묻다",
+        play: "놀다",
+        run: "달리다",
+        move: "움직이다",
+        live: "살다",
+        believe: "믿다",
+        bring: "가져오다",
+        happen: "일어나다",
+        write: "쓰다",
+        sit: "앉다",
+        stand: "서다",
+        lose: "잃다",
+        pay: "지불하다",
+        meet: "만나다",
+        include: "포함하다",
+        continue: "계속하다",
+        set: "놓다",
+        learn: "배우다",
+        change: "바꾸다",
+        lead: "이끌다",
+        understand: "이해하다",
+        watch: "지켜보다",
+        follow: "따르다",
+        stop: "멈추다",
+        create: "만들다",
+        speak: "말하다",
+        read: "읽다",
+        allow: "허용하다",
+        add: "더하다",
+        spend: "쓰다(돈·시간)",
+        grow: "자라다",
+        open: "열다",
+        walk: "걷다",
+        win: "이기다",
+        offer: "제공하다",
+        remember: "기억하다",
+        love: "사랑하다",
+        consider: "고려하다",
+        appear: "나타나다",
+        buy: "사다",
+        wait: "기다리다",
+        die: "죽다",
+        send: "보내다",
+        expect: "기대하다",
+        serve: "섬기다",
+        build: "짓다",
+        stay: "머무르다",
+        fall: "떨어지다",
+        cut: "자르다",
+        reach: "닿다",
+        kill: "죽이다",
+        raise: "올리다",
+        pass: "지나가다",
+        sell: "팔다",
+        decide: "결정하다",
+        return: "돌아가다",
+        explain: "설명하다",
+        develop: "발달하다",
+        carry: "나르다",
+        break: "부수다",
+        receive: "받다",
+        agree: "동의하다",
+        support: "지지하다",
+        hit: "치다",
+        produce: "생산하다",
+        eat: "먹다",
+        cover: "덮다",
+        catch: "잡다",
+        draw: "그리다",
+        choose: "고르다",
+      };
+
+      function localWordGloss(clean) {
+        if (!clean) return null;
+        var k = clean.toLowerCase();
+        if (COMMON_WORD_KO.hasOwnProperty(k)) {
+          return COMMON_WORD_KO[k];
+        }
+        return null;
+      }
+
+      function looksLikeEnglishNotKorean(gloss, englishWord) {
+        if (!gloss || gloss === "—") return true;
+        if (hasHangul(gloss)) return false;
+        var g = gloss.replace(/[.,?!'"()]/g, "").trim().toLowerCase();
+        var e = (englishWord || "").replace(/[.,?!'"()]/g, "").trim().toLowerCase();
+        if (g === e) return true;
+        if (g.length <= 3 && /^[a-z']+$/i.test(gloss.trim())) return true;
+        return false;
+      }
+
+      function normalizeWordGloss(gloss, englishToken) {
+        var loc = localWordGloss(englishToken);
+        if (loc) return loc;
+        if (looksLikeEnglishNotKorean(gloss, englishToken)) {
+          return loc || "—";
+        }
+        return gloss;
+      }
+
+      function loadTranslations(english, prefillKo) {
+        doneBanner.classList.remove("show");
+        setCurrentEnglishBar(english);
+
+        var parts = splitWords(english);
+        if (parts.length === 0) {
+          wordsContainer.innerHTML = "";
+          setStatus("영어 문장을 입력해 주세요.", "error");
+          speakerBtn.disabled = false;
+          return;
+        }
+
+        wordMeanings = parts.map(function () {
+          return "…";
+        });
+        renderWords(parts);
+        if (prefillKo) {
+          fullKorean = prefillKo;
+          koreanSentenceEl.textContent = prefillKo;
+        } else {
+          koreanSentenceEl.textContent = "한국어 번역을 불러오는 중이에요.";
+        }
+        setStatus("한국어 뜻을 가져오는 중이에요 (영어 단어는 먼저 보여요)", "loading");
+        speakerBtn.disabled = false;
+
+        var sentenceMs = 15000;
+        var wordMs = 12000;
+        var wordJobs = parts.map(function (p) {
+          var token = p.clean || p.raw;
+          var local = localWordGloss(token);
+          if (local) {
+            return Promise.resolve(local);
+          }
+          return translateOrDash(myMemoryTranslate(token), wordMs);
+        });
+
+        var sentenceJob = prefillKo
+          ? Promise.resolve(prefillKo)
+          : translateOrDash(myMemoryTranslate(english), sentenceMs);
+
+        Promise.all([sentenceJob].concat(wordJobs))
+          .then(function (results) {
+            fullKorean = results[0];
+            if (fullKorean === "—") {
+              fullKorean = "(문장 번역 없음 · 인터넷을 확인해 주세요)";
+            }
+            wordMeanings = results.slice(1).map(function (gloss, idx) {
+              var p = parts[idx];
+              var token = p.clean || p.raw;
+              return normalizeWordGloss(gloss, token);
+            });
+            renderWords(parts);
+            koreanSentenceEl.textContent = fullKorean;
+            setStatus("");
+          })
+          .catch(function () {
+            wordMeanings = parts.map(function () {
+              return "—";
+            });
+            renderWords(parts);
+            fullKorean = "(번역 없음)";
+            koreanSentenceEl.textContent = fullKorean;
+            setStatus(
+              "번역 일부를 가져오지 못했어요. 인터넷·방화벽을 확인해 주세요. 영어 듣기는 그대로 쓸 수 있어요.",
+              "error"
+            );
+          });
+      }
+
+      function renderWords(parts) {
+        wordsContainer.innerHTML = "";
+        parts.forEach(function (p, i) {
+          var unit = document.createElement("div");
+          unit.className = "word-unit";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "word-btn";
+          btn.textContent = p.raw;
+          btn.addEventListener("click", function () {
+            speakEnglish(p.clean || p.raw || "");
+          });
+          var mean = document.createElement("div");
+          mean.className = "word-meaning";
+          mean.textContent = wordMeanings[i] || "—";
+          unit.appendChild(btn);
+          unit.appendChild(mean);
+          wordsContainer.appendChild(unit);
+        });
+      }
+
+      var voicesReady = false;
+      function ensureVoices(cb) {
+        if (typeof speechSynthesis === "undefined") {
+          cb([]);
+          return;
+        }
+        var v = speechSynthesis.getVoices();
+        if (v.length) {
+          voicesReady = true;
+          cb(v);
+          return;
+        }
+        speechSynthesis.addEventListener(
+          "voiceschanged",
+          function once() {
+            speechSynthesis.removeEventListener("voiceschanged", once);
+            voicesReady = true;
+            cb(speechSynthesis.getVoices());
+          },
+          { once: true }
+        );
+      }
+
+      function pickEnglishVoice(voices) {
+        if (!voices || !voices.length) return null;
+        var prefer = [
+          "Google US English",
+          "Microsoft Aria Online (Natural) - English (United States)",
+          "Microsoft Jenny",
+          "Microsoft Zira",
+          "Samantha",
+          "Daniel",
+          "Karen",
+          "Alex",
+        ];
+        for (var i = 0; i < prefer.length; i++) {
+          var found = voices.find(function (v) {
+            return v.name === prefer[i];
+          });
+          if (found) return found;
+        }
+        var neural = voices.find(function (v) {
+          if (!v.lang || v.lang.toLowerCase().indexOf("en") !== 0) return false;
+          return /Natural|Neural|Aria|Jenny|Andrew|Guy|Michelle/i.test(v.name);
+        });
+        if (neural) return neural;
+        var us = voices.filter(function (v) {
+          return v.lang && v.lang.toLowerCase().indexOf("en-us") === 0;
+        });
+        if (us.length) return us[0];
+        var en = voices.filter(function (v) {
+          return v.lang && v.lang.toLowerCase().indexOf("en") === 0;
+        });
+        return en.length ? en[0] : voices[0];
+      }
+
+      function speakEnglish(text) {
+        if (!text || typeof speechSynthesis === "undefined") return;
+        speechSynthesis.cancel();
+        ensureVoices(function (voices) {
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = 0.88;
+          u.pitch = 1.05;
+          var voice = pickEnglishVoice(voices);
+          if (voice) u.voice = voice;
+          speechSynthesis.speak(u);
+        });
+      }
+
+      function updateRepeatUi() {
+        repeatBadge.textContent = repeatCount + " / " + MAX_REPEATS;
+        if (repeatCount >= MAX_REPEATS) {
+          doneBanner.classList.add("show");
+          speakerBtn.disabled = true;
+        } else {
+          doneBanner.classList.remove("show");
+          speakerBtn.disabled = false;
+        }
+      }
+
+      function onSpeakerClick() {
+        if (repeatCount >= MAX_REPEATS) return;
+        speakEnglish(currentEnglish);
+        repeatCount += 1;
+        updateRepeatUi();
+      }
+
+      function escapeRegExp(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function queryTokensRaw(query) {
+        return (query || "")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+      }
+
+      function sentenceMatchesTokens(sentence, tokens) {
+        if (!tokens.length) return true;
+        for (var i = 0; i < tokens.length; i++) {
+          var t = tokens[i];
+          if (t.length <= 1) {
+            if (sentence.toLowerCase().indexOf(t.toLowerCase()) < 0) return false;
+            continue;
+          }
+          var re = new RegExp("\\b" + escapeRegExp(t) + "\\b", "i");
+          if (!re.test(sentence)) {
+            if (sentence.toLowerCase().indexOf(t.toLowerCase()) < 0) return false;
+          }
+        }
+        return true;
+      }
+
+      function mergedRowMatches(row, tokens) {
+        if (!tokens.length) return true;
+        var en = row.en || "";
+        var ko = row.ko || "";
+        for (var i = 0; i < tokens.length; i++) {
+          var t = tokens[i];
+          if (hasHangul(t)) {
+            if (ko.indexOf(t) < 0) return false;
+          } else {
+            var tl = t
+              .toLowerCase()
+              .replace(/^[^\w']+|[^\w']+$/g, "");
+            if (!tl) {
+              if (en.toLowerCase().indexOf(t.toLowerCase()) < 0) return false;
+            } else if (!sentenceMatchesTokens(en, [tl])) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function getMergedRows() {
+        var rows = [];
+        var my = loadMySentences();
+        for (var i = 0; i < my.length; i++) {
+          rows.push({ en: my[i].en, ko: my[i].ko, source: "my" });
+        }
+        for (var j = 0; j < SENTENCES.length; j++) {
+          rows.push({ en: SENTENCES[j].en, ko: "", source: "preset" });
+        }
+        return rows;
+      }
+
+      function filterMerged(query) {
+        var tokens = queryTokensRaw(query);
+        var out = [];
+        var max = 400;
+        var all = getMergedRows();
+        for (var i = 0; i < all.length; i++) {
+          if (mergedRowMatches(all[i], tokens)) {
+            out.push(all[i]);
+            if (out.length >= max) break;
+          }
+        }
+        return out;
+      }
+
+      var ignoreSelectChange = false;
+
+      function populateSelect(query) {
+        ignoreSelectChange = true;
+        try {
+          var list = filterMerged(query);
+          presetSelect.innerHTML = "";
+          list.forEach(function (row) {
+            var opt = document.createElement("option");
+            opt.value = row.en;
+            opt.setAttribute("data-ko", row.ko || "");
+            opt.setAttribute("data-source", row.source || "preset");
+            var label =
+              row.source === "my" && row.ko
+                ? "[내] " + row.ko + " → " + row.en
+                : row.en;
+            opt.textContent = label.length > 80 ? label.slice(0, 78) + "…" : label;
+            presetSelect.appendChild(opt);
+          });
+          var found = false;
+          for (var j = 0; j < presetSelect.options.length; j++) {
+            if (presetSelect.options[j].value === currentEnglish) {
+              presetSelect.selectedIndex = j;
+              found = true;
+              break;
+            }
+          }
+          if (!found && presetSelect.options.length) {
+            presetSelect.selectedIndex = 0;
+          }
+        } finally {
+          ignoreSelectChange = false;
+        }
+      }
+
+      function applyCurrentSentence() {
+        var opt =
+          presetSelect.selectedIndex >= 0 && presetSelect.options.length
+            ? presetSelect.options[presetSelect.selectedIndex]
+            : null;
+        if (!opt) return;
+        var text = opt.value;
+        var prefillKo = opt.getAttribute("data-ko") || "";
+        customSentence.value = prefillKo || text;
+        currentEnglish = text;
+        repeatCount = 0;
+        updateRepeatUi();
+        loadTranslations(currentEnglish, prefillKo || undefined);
+      }
+
+      function selectOptionByEnglish(en) {
+        for (var i = 0; i < presetSelect.options.length; i++) {
+          if (presetSelect.options[i].value === en) {
+            ignoreSelectChange = true;
+            presetSelect.selectedIndex = i;
+            ignoreSelectChange = false;
+            return;
+          }
+        }
+      }
+
+      presetSelect.addEventListener("change", function () {
+        if (ignoreSelectChange) return;
+        applyCurrentSentence();
+      });
+
+      sentenceSearch.addEventListener("input", function () {
+        populateSelect(sentenceSearch.value);
+      });
+
+      saveMySentenceBtn.addEventListener("click", function () {
+        var raw = customSentence.value.trim();
+        if (!raw) {
+          setStatus("한글 문장을 입력한 뒤 저장을 눌러 주세요.", "error");
+          return;
+        }
+        if (!hasHangul(raw)) {
+          setStatus("내 문장 저장은 한글로 입력해 주세요. (영어만 쓰려면 아래 목록에서 고르세요.)", "error");
+          return;
+        }
+        saveMySentenceBtn.disabled = true;
+        setStatus("한글을 영어로 바꾸는 중이에요…", "loading");
+        withTimeout(myMemoryKoreanToEnglish(raw), 20000)
+          .then(function (en) {
+            en = String(en || "").trim();
+            if (!en) throw new Error("empty");
+            if (!addMySentence(raw, en)) {
+              setStatus("이미 같은 영어 문장이 저장되어 있어요.", "error");
+              updateSearchPlaceholder();
+              populateSelect(sentenceSearch.value);
+              selectOptionByEnglish(en);
+              applyCurrentSentence();
+              return;
+            }
+            updateSearchPlaceholder();
+            populateSelect(sentenceSearch.value);
+            selectOptionByEnglish(en);
+            applyCurrentSentence();
+            setStatus("내 문장에 저장했어요. 목록 맨 위 [내]에서 찾을 수 있어요.", "");
+          })
+          .catch(function () {
+            setStatus("영어로 바꾸지 못했어요. 인터넷을 확인하고 다시 시도해 주세요.", "error");
+          })
+          .then(function () {
+            saveMySentenceBtn.disabled = false;
+          });
+      });
+
+      resetRepeatBtn.addEventListener("click", function () {
+        repeatCount = 0;
+        updateRepeatUi();
+      });
+
+      speakerBtn.addEventListener("click", onSpeakerClick);
+
+      ensureVoices(function () {});
+
+      var isLocalDev =
+        /^localhost$/i.test(location.hostname) || /^127\.0\.0\.1$/.test(location.hostname);
+
+      function normalizeSentenceList(raw) {
+        var out = [];
+        if (!Array.isArray(raw)) return out;
+        for (var i = 0; i < raw.length; i++) {
+          var row = raw[i];
+          if (row && typeof row.en === "string") {
+            var t = row.en.trim();
+            if (t) out.push({ en: t });
+          }
+        }
+        return out;
+      }
+
+      function loadSentenceFile() {
+        var url = new URL("./sentences.json", window.location.href).href;
+        var fetchPromise = fetch(url, { cache: "no-store" }).then(function (res) {
+          if (!res.ok) {
+            throw new Error("HTTP " + res.status);
+          }
+          return res.json();
+        });
+        return withTimeout(fetchPromise, 25000);
+      }
+
+      if ("serviceWorker" in navigator && isLocalDev) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            r.unregister();
+          });
+        });
+      }
+
+      setStatus("예문 1000개 목록을 불러오는 중이에요", "loading");
+      koreanSentenceEl.textContent = "목록을 준비하는 중이에요.";
+
+      loadSentenceFile()
+        .then(function (data) {
+          SENTENCES = normalizeSentenceList(data);
+          if (!SENTENCES.length) throw new Error("empty");
+          updateSearchPlaceholder();
+          populateSelect("");
+          if (presetSelect.options.length) {
+            presetSelect.selectedIndex = 0;
+            applyCurrentSentence();
+          }
+        })
+        .catch(function (err) {
+          speakerBtn.disabled = true;
+          var hint =
+            "예문 파일(sentences.json)을 불러오지 못했어요. " +
+            "Cursor에서 「English app」폴더를 연 뒤, index.html에서 Live Server로 여세요(주소가 http://127.0.0.1 로 시작해야 해요). " +
+            "파일만 더블클릭(file://)으로 열면 목록이 안 뜰 수 있어요.";
+          setStatus(hint, "error");
+          koreanSentenceEl.textContent = "(목록 없음)";
+        });
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        var dev =
+          /^localhost$/i.test(location.hostname) || /^127\.0\.0\.1$/.test(location.hostname);
+        if (dev) return;
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
